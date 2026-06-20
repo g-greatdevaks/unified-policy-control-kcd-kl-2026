@@ -1,0 +1,27 @@
+{
+  "name": "Unified Policy Control Workshop",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "version": "latest",
+      "helm": "latest"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "stateful.runme",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "terminal.integrated.env.linux": {
+          "PATH": "${env:HOME}/.krew/bin:${env:PATH}"
+        }
+      }
+    }
+  },
+  "forwardPorts": [80, 443]
+}

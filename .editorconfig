@@ -1,0 +1,26 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+# top-most EditorConfig file
+root = true
+
+# Global settings for all files
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+end_of_line = lf
+
+# Web, JSON, YAML, and Markdown (Standard 2-space indentation)
+[*.{html,htm,js,ts,json,yml,yaml,md}]
+indent_size = 2
+
+# Makefile (MUST use tabs)
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+# Shell scripts (Standard 4-space indentation)
+[*.sh]
+indent_size = 4

@@ -1,0 +1,36 @@
+# Official Kyverno Policy Reference: https://kyverno.io/policies/
+# Gateway API Timeout Specification: https://gateway-api.sigs.k8s.io/geps/gep-1742/
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: inject-default-httproute-timeouts
+  annotations:
+    policies.kyverno.io/title: Inject Default Timeouts for HTTPRoutes
+    policies.kyverno.io/description: >-
+      Ensures every HTTPRoute has a baseline request timeout to prevent 
+      hanging connections and resource exhaustion.
+spec:
+  rules:
+    - name: set-default-request-timeout
+      match:
+        any:
+        - resources:
+            kinds:
+              - gateway.networking.k8s.io/v1/HTTPRoute
+      # PRODUCTION TIP: Exclude internal control plane routes or system services
+      # that natively handle extremely long requests (e.g. log streaming, webhook web controllers)
+      # from automatic timeout mutation.
+      # exclude:
+      #   any:
+      #   - resources:
+      #       namespaces:
+      #         - kube-system
+      mutate:
+        patchStrategicMerge:
+          spec:
+            rules:
+              - (backendRefs): "*"
+                +(timeouts):
+                  # PRODUCTION TIP: In production, timeout defaults must be calibrated
+                  # to align with corporate Service Level Objectives (SLOs) and backend capabilities.
+                  request: 15s

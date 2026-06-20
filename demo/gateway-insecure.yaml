@@ -1,0 +1,27 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: external-gateway
+  namespace: production
+spec:
+  gatewayClassName: kgateway
+  infrastructure:
+    parametersRef:
+      group: gateway.kgateway.dev
+      kind: GatewayParameters
+      name: nodeport-gateway-params
+  listeners:
+  - name: https-listener
+    protocol: HTTPS
+    port: 443
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: local-tls-secret  # Non-compliant! Must be 'corp-tls-secret'
+    # PRODUCTION TIP: By default, Gateway API listeners only allow HTTPRoutes
+    # from the same namespace. To enable a shared-ingress pattern across namespaces,
+    # 'allowedRoutes.namespaces.from: All' must be set. However, this introduces
+    # wildcard hijack risks unless paired with Kyverno validation policies.
+    allowedRoutes:
+      namespaces:
+        from: All

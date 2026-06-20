@@ -1,0 +1,17 @@
+# System files
+.DS_Store
+Thumbs.db
+
+# VS Code and editor configurations
+.vscode/
+.idea/
+
+# Temporary and local certificates (generated during setup)
+*.key
+*.crt
+
+# Temporary values files
+*values.yaml
+
+# Local logging
+*.log
