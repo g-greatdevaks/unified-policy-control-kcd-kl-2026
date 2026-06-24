@@ -98,6 +98,24 @@ helm upgrade -i kyverno kyverno/kyverno \
   --set admissionController.webhookTimeout=15
 echo "✅ Kyverno installed."
 
+# 5.5. Configure Kyverno custom RBAC aggregated permissions for Gateway API resources
+echo "⏳ Configuring Kyverno custom aggregated RBAC for Gateway API resources..."
+cat <<EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno:gateway-api-aggregated
+  labels:
+    rbac.kyverno.io/aggregate-to-admission-controller: "true"
+    rbac.kyverno.io/aggregate-to-background-controller: "true"
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+rules:
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gatewayclasses", "gateways", "httproutes"]
+    verbs: ["get", "list", "watch", "update", "patch"]
+EOF
+echo "✅ Kyverno aggregated RBAC configured."
+
 # ------------------------------------------------------------------------------
 # 6. Deploy Sample Applications & TLS Certificates
 # ------------------------------------------------------------------------------
