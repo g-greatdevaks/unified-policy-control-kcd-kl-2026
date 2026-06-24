@@ -3,9 +3,9 @@
 <div align="center">
   <img src="unified-policy-for-north-south-east-west-traffic_sachdeva-kotnala_1107556_banner.jpeg" alt="Workshop Banner" width="400" />
   <br /><br />
-  <img src="https://img.shields.io/badge/Kyverno-3.2.6-blue?logo=kyverno&logoColor=white" alt="Kyverno Version" />
-  <img src="https://img.shields.io/badge/Gateway%20API-v1.1.0-blue?logo=kubernetes&logoColor=white" alt="Gateway API Version" />
-  <img src="https://img.shields.io/badge/Kgateway-v2.3.1-blue?logo=envoyproxy&logoColor=white" alt="Kgateway Version" />
+  <img src="https://img.shields.io/badge/Kyverno-3.8.1-blue?logo=kyverno&logoColor=white" alt="Kyverno Version" />
+  <img src="https://img.shields.io/badge/Gateway%20API-v1.5.1-blue?logo=kubernetes&logoColor=white" alt="Gateway API Version" />
+  <img src="https://img.shields.io/badge/Kgateway-v2.3.4-blue?logo=envoyproxy&logoColor=white" alt="Kgateway Version" />
   <img src="https://img.shields.io/badge/Kind-v0.20.0-blue?logo=kubernetes&logoColor=white" alt="Kind Version" />
   <img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License" />
 </div>
@@ -178,13 +178,15 @@ This path runs the entire environment (Kind, Kubectl, Helm, Runme, and Kyverno) 
 
 * **Instructions:**
 
-   1. Open this repository folder in VS Code.
-   2. Click the notification **"Reopen in Container"** when prompted, or open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and execute: `Dev Containers: Reopen in Container`.
-   3. Once initialized inside the Dev Container, run the bootstrap command directly from this notebook:
-      ```bash
-      make bootstrap
-      ```
-   4. Proceed directly to the **Runme Extension Setup and Execution** section.
+1. Open this repository folder in VS Code.
+2. Click the notification **"Reopen in Container"** when prompted, or open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and execute: `Dev Containers: Reopen in Container`.
+3. Once initialized inside the Dev Container, run the bootstrap command directly from this notebook:
+
+```bash
+make bootstrap
+```
+
+4. Proceed directly to the **Runme Extension Setup and Execution** section.
 
 #### Path B: Local Workstation Installation
 
@@ -198,18 +200,19 @@ This path installs all binary dependencies directly onto the host system.
 
 | Tool / Resource | Tested Version | Minimum Requirement | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Docker Engine** | `29.4.0` | `20.10.x` | Local container runtime engine (Kind provider) |
-| **Kind** | `v0.20.0` | `v0.18.0` | Kubernetes cluster emulator with NodePort forwarding support. Alternatives: [Minikube](https://minikube.sigs.k8s.io/), [K3s](https://k3s.io/), [MicroK8s](https://microk8s.io/), [Colima](https://github.com/abiosoft/colima) |
-| **Kubernetes API** | `v1.27.3` (Kind) | `v1.25.0` | Base container orchestration API |
-| **Kubernetes Gateway API** | `v1.1.0` | `v1.0.0` | Routing API resource specifications |
-| **Kgateway** | `v2.3.1` | `v2.3.0` | Envoy proxy traffic gateway API controller |
-| **Kyverno** | `3.2.6` | `3.2.0` | Cluster validation and mutation webhook engine |
-| **Helm** | `v3.12.0` | `v3.8.0` | Deployment tool supporting OCI chart registries |
-| **OpenSSL** | `3.0.x` | `1.1.1` | Certificate generation engine |
+| **Docker Engine** | `29.6.0` | `20.10.x` | Local container runtime engine (Kind provider) |
+| **Kind** | `v0.32.0` | `v0.31.0` | Kubernetes cluster emulator with NodePort forwarding support. Alternatives: [Minikube](https://minikube.sigs.k8s.io/), [K3s](https://k3s.io/), [MicroK8s](https://microk8s.io/), [Colima](https://github.com/abiosoft/colima) |
+| **Kubectl** | `v1.36.2` | `v1.32.0` | Kubernetes command-line client CLI |
+| **Kubernetes API (Server)** | `v1.35.1` (Kind) | `v1.33.0` | Base container orchestration API |
+| **Kubernetes Gateway API** | `v1.5.1` | `v1.1.0` | Routing API resource specifications |
+| **Kgateway** | `v2.3.4` | `v2.3.0` | Envoy proxy traffic gateway API controller |
+| **Kyverno** | `3.8.1` | `3.8.0` | Cluster validation and mutation webhook engine |
+| **Helm** | `v4.2.2` | `v3.8.0` | Deployment tool supporting OCI chart registries |
+| **OpenSSL** | `3.5.5` | `1.1.1` | Certificate generation engine |
 | **VS Code** | `1.85+` | `1.80+` | Workshop editor environment |
 | **Runme Extension** | `v3.0+` | `v2.0+` | Interactive markdown notebook executor |
 | **Krew** | `v0.4.4` | `v0.4.0` | Kubernetes CLI plugin manager |
-| **Kyverno CLI** | `v1.12.0` | `v1.10.0` | Offline Kyverno policy schema validator |
+| **Kyverno CLI** | `v1.18.1` | `v1.18.0` | Offline Kyverno policy schema validator |
 
 ### 🔗 Dependency Tree
 

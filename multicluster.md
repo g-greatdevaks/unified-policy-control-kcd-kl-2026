@@ -32,6 +32,7 @@ networking:
   serviceSubnet: "10.96.0.0/16"
 nodes:
 - role: control-plane
+  image: kindest/node:v1.35.1
   extraPortMappings:
   - containerPort: 30080
     hostPort: 8081
@@ -48,6 +49,7 @@ networking:
   serviceSubnet: "10.97.0.0/16"
 nodes:
 - role: control-plane
+  image: kindest/node:v1.35.1
 EOF
 ```
 

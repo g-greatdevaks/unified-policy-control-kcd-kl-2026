@@ -9,9 +9,9 @@
 set -euo pipefail
 
 CLUSTER_NAME="kcd-kl-2026"
-GATEWAY_API_VERSION="v1.1.0"
-KGATEWAY_VERSION="v2.3.1"
-KYVERNO_VERSION="3.2.6"
+GATEWAY_API_VERSION="v1.5.1"
+KGATEWAY_VERSION="v2.3.4"
+KYVERNO_VERSION="3.8.1"
 
 echo "⏳ Checking prerequisites..."
 for cmd in docker kind kubectl helm openssl; do
@@ -27,6 +27,7 @@ echo "✅ Prerequisites verified."
 # ------------------------------------------------------------------------------
 if kind get clusters | grep -q "^${CLUSTER_NAME}$"; then
     echo "✅ Kind cluster '${CLUSTER_NAME}' already exists. Skipping creation."
+    kind export kubeconfig --name "${CLUSTER_NAME}"
 else
     echo "⏳ Creating Kind cluster with NodePort mappings..."
     cat <<EOF | kind create cluster --name "${CLUSTER_NAME}" --config -
@@ -34,6 +35,7 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
 - role: control-plane
+  image: kindest/node:v1.35.1
   extraPortMappings:
   - containerPort: 30080
     hostPort: 80
@@ -50,11 +52,13 @@ fi
 # ------------------------------------------------------------------------------
 # 2. Pre-cache Docker Images to Prevent Offline Failure
 # ------------------------------------------------------------------------------
-echo "⏳ Caching required utility images inside the Kind cluster..."
+echo "⏳ Pre-caching required utility images inside the Kind cluster..."
 for img in python:3.10-alpine curlimages/curl:8.2.1; do
-    echo "   - Caching $img..."
-    docker pull "$img" || echo "⚠️ Warning: Could not pull $img, attempting to load from local cache."
-    kind load docker-image "$img" --name "${CLUSTER_NAME}" || echo "⚠️ Warning: Failed to load $img into Kind."
+    echo "   - Caching $img directly inside Kind node..."
+    docker exec -i "${CLUSTER_NAME}-control-plane" crictl pull "$img" >/dev/null 2>&1 || {
+        echo "⚠️ Warning: Failed to pull $img inside Kind node, attempting host load fallback..."
+        docker pull "$img" && kind load docker-image "$img" --name "${CLUSTER_NAME}" || echo "⚠️ Warning: Caching failed for $img."
+    }
 done
 echo "✅ Caching completed."
 
@@ -156,9 +160,14 @@ fi
 
 echo "⏳ Configuring kubectl security scanners and plugins..."
 kubectl krew update
-for plugin in kyverno neat kubesec popeye; do
+for plugin in kyverno neat kubesec-scan popeye; do
     echo "   - Checking and installing $plugin..."
-    kubectl krew install "$plugin" || echo "⚠️ Warning: Failed to install $plugin."
+    if ! log_output=$(kubectl krew install "$plugin" 2>&1); then
+        echo "$log_output" | grep -v -E "(WARNING: You installed plugin|not audited for security|Run them at your own risk)" || true
+        echo "⚠️ Warning: Failed to install $plugin."
+    else
+        echo "$log_output" | grep -v -E "(WARNING: You installed plugin|not audited for security|Run them at your own risk)" || true
+    fi
 done
 echo "✅ CLI plugins configuration completed."
 

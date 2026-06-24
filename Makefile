@@ -46,9 +46,14 @@ krew-setup:
 	fi; \
 	echo "⏳ Configuring kubectl security scanners and plugins..."; \
 	kubectl krew update; \
-	for plugin in kyverno neat kubesec popeye; do \
+	for plugin in kyverno neat kubesec-scan popeye; do \
 		echo "   - Installing $$plugin..."; \
-		kubectl krew install $$plugin || echo "⚠️ Warning: Failed to install $$plugin."; \
+		if ! log_output=$$(kubectl krew install "$$plugin" 2>&1); then \
+			echo "$$log_output" | grep -v -E "(WARNING: You installed plugin|not audited for security|Run them at your own risk)" || true; \
+			echo "⚠️ Warning: Failed to install $$plugin."; \
+		else \
+			echo "$$log_output" | grep -v -E "(WARNING: You installed plugin|not audited for security|Run them at your own risk)" || true; \
+		fi; \
 	done
 
 
