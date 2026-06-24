@@ -1,0 +1,80 @@
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: GatewayParameters
+metadata:
+  name: west-gateway-params
+  namespace: production
+spec:
+  kube:
+    service:
+      type: NodePort
+      ports:
+        - nodePort: 30080
+          port: 443
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: external-gateway
+  namespace: production
+spec:
+  gatewayClassName: kgateway
+  infrastructure:
+    parametersRef:
+      group: gateway.kgateway.dev
+      kind: GatewayParameters
+      name: west-gateway-params
+  listeners:
+  - allowedRoutes:
+      namespaces:
+        from: All
+    name: https-listener
+    port: 443
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+      - name: corp-tls-secret
+      mode: Terminate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: east-payments-bridge
+  namespace: production
+spec:
+  ports:
+    - name: http
+      port: 32000
+      protocol: TCP
+      targetPort: 32000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: payments-west-route
+  namespace: production
+spec:
+  parentRefs:
+    - name: external-gateway
+      namespace: production
+  hostnames:
+    - "payments.api.company.com"
+  rules:
+    - backendRefs:
+        - name: east-payments-bridge
+          port: 32000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: slow-west-route
+  namespace: production
+spec:
+  parentRefs:
+    - name: external-gateway
+      namespace: production
+  hostnames:
+    - "slow.api.company.com"
+  rules:
+    - backendRefs:
+        - name: east-payments-bridge
+          port: 32000

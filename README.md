@@ -349,6 +349,7 @@ Open [workshop.md](workshop.md) using VS Code and the **Runme** extension. Execu
 - **Demo 2:** Simulating domain takeover/wildcard hijacking and blocking it.
 - **Demo 3:** Simulating connection exhaustion and automatically injecting request timeouts.
 - **Demo 4:** Extending the same validation and mutation rules to East-West traffic using [GAMMA](https://gateway-api.sigs.k8s.io/docs/mesh/gamma/).
+- **Multi-Cluster Advanced Addendum:** Take the policy framework to the next level by routing and securing multi-cluster networks. Refer to [multicluster.md](multicluster.md) for the multi-cluster simulation.
 
 ### 3. Static Code Validation and Linting (Optional)
 
@@ -436,6 +437,14 @@ Although background scans audit existing resources, Kyverno does not run backgro
 - **Mitigation Strategy:**
    - **Continuous GitOps Reconciliation:** Use GitOps controllers like ArgoCD or FluxCD, which continuously reconcile live cluster configurations against Git. Refer to [ArgoCD Automated Sync Options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/).
    - **Exporter Alerting:** Deploy [Policy Reporter](https://kyverno.github.io/policy-reporter/) to stream PolicyReport violations to Prometheus, Slack, or Elasticsearch, ensuring immediate alerting when violations are detected.
+
+---
+
+## 🌐 Multi-Cluster Policy Addendum
+
+For scenarios extending policy governance across cluster boundaries, refer to the multi-cluster addendum:
+
+- **[`multicluster.md`](multicluster.md):** Details the provisioning of a local two-cluster topology (`kcd-west` and `kcd-east`), setup of multi-cluster traffic routing, and uniform enforcement of Kyverno validation/mutation rules across network planes.
 
 ---
 
