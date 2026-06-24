@@ -5,11 +5,11 @@ metadata:
   namespace: production
 spec:
   parentRefs:
-  - name: external-gateway
-    namespace: production
+    - name: external-gateway
+      namespace: production
   hostnames:
-  - "payments.api.company.com"
+    - "payments.api.company.com"
   rules:
-  - backendRefs:
-    - name: payments-svc
-      port: 80
+    - backendRefs:
+        - name: payments-svc
+          port: 80

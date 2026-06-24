@@ -9,6 +9,7 @@ This interactive notebook (runnable via [Runme](https://runme.dev/)) guides part
 Before proceeding with the demos, verify that the bootstrap process completed successfully.
 
 ### Verify Cluster Status
+
 Execute the following command to check that the [Kind](https://kind.sigs.k8s.io/) nodes are running:
 
 ```bash
@@ -16,6 +17,7 @@ kubectl get nodes
 ```
 
 ### Verify Controller Pods
+
 Check that both [Kyverno](https://kyverno.io) and [Kgateway](https://kgateway.dev/) are running and healthy:
 
 ```bash
@@ -23,6 +25,7 @@ kubectl get pods -A | grep -E "kyverno|kgateway"
 ```
 
 ### Verify Demo Application Deployments
+
 Verify that the target applications are deployed:
 
 ```bash
@@ -35,7 +38,8 @@ kubectl get pods -n development
 ## 🔒 Demo 1: Ingress Gateway TLS Compliance and The Admission Gap
 
 ### The Problem (The Break)
-Platform security rules mandate that all public-facing HTTPS listeners must use the official, audited corporate wildcard certificate secret (`corp-tls-secret`). 
+
+Platform security rules mandate that all public-facing HTTPS listeners must use the official, audited corporate wildcard certificate secret (`corp-tls-secret`).
 
 However, a DevOps engineer accidentally deploys a Gateway that references a weak self-signed certificate (`local-tls-secret`).
 
@@ -52,6 +56,7 @@ kubectl get gateways -n production
 ```
 
 ### The Solution (The Fix)
+
 Apply the Kyverno validation policy to enforce corporate TLS certificates on all Gateways:
 
 ```bash
@@ -59,13 +64,14 @@ kubectl apply -f policies/require-corporate-tls-gateway.yaml
 ```
 
 ### The Admission Gap (Vulnerability Check)
+
 Verify if the pre-existing insecure Gateway was deleted by Kyverno:
 
 ```bash
 kubectl get gateways -n production
 ```
 
-*Note: The insecure gateway remains active. Kyverno does not retroactively delete existing resources upon policy deployment.*
+_Note: The insecure gateway remains active. Kyverno does not retroactively delete existing resources upon policy deployment._
 
 To find this compliance violation, inspect the generated [PolicyReport](https://kyverno.io/docs/monitoring/policy-reports/):
 
@@ -82,13 +88,14 @@ kubectl get policyreports -n production
 > In production environments, certificates must not be generated manually or applied as static secrets. [cert-manager](https://cert-manager.io/) should be deployed to automate certificate requests, provisioning, and automatic rotation via a trusted Certificate Authority (e.g. Let's Encrypt or Vault).
 
 ### Verifying Policy Enforcement
+
 Attempt to update the insecure Gateway or redeploy it to trigger admission control:
 
 ```bash
 kubectl apply -f demo/gateway-insecure.yaml
 ```
 
-*Expected output: The API server rejects the request with a validation error.*
+_Expected output: The API server rejects the request with a validation error._
 
 Now deploy the compliant Gateway manifest:
 
@@ -107,7 +114,8 @@ kubectl get gateways -n production
 ## 🔀 Demo 2: Wildcard Hostname Hijacking (North-South Traffic)
 
 ### The Problem (The Break)
-In a decentralized Gateway API model, application teams own their `HTTPRoute` resources. 
+
+In a decentralized Gateway API model, application teams own their `HTTPRoute` resources.
 
 A production team deploys a legitimate route for `payments.api.company.com`:
 
@@ -133,9 +141,10 @@ Test the payments endpoint again:
 curl -s -H "Host: payments.api.company.com" http://localhost/
 ```
 
-*Expected output: The request returns "HIJACKED! Traffic routed to Attacker Service", showing that the wildcard route hijacked the legitimate traffic.*
+_Expected output: The request returns "HIJACKED! Traffic routed to Attacker Service", showing that the wildcard route hijacked the legitimate traffic._
 
 ### The Solution (The Fix)
+
 Apply the Kyverno validation policy to block wildcard hostnames in `HTTPRoutes`:
 
 ```bash
@@ -154,9 +163,10 @@ Attempt to deploy the wildcard route again:
 kubectl apply -f demo/route-hijacker.yaml
 ```
 
-*Expected output: Kyverno blocks the admission request, outputting a validation error stating wildcards are prohibited.*
+_Expected output: Kyverno blocks the admission request, outputting a validation error stating wildcards are prohibited._
 
 ### Test Case: Bypassing via Empty Hostnames (Loophole Mitigation)
+
 Developers may attempt to bypass wildcard checks by omitting the `hostnames` field entirely, which makes the route implicitly match all hosts (acting as a global wildcard).
 
 Attempt to deploy a route that omits the hostnames field:
@@ -179,7 +189,7 @@ spec:
 EOF
 ```
 
-*Expected output: Kyverno blocks the admission request with a validation error stating that leaving hostnames empty is prohibited.*
+_Expected output: Kyverno blocks the admission request with a validation error stating that leaving hostnames empty is prohibited._
 
 > [!WARNING]
 > **Production Best Practice: Control Plane Namespaces Exclusions**
@@ -200,6 +210,7 @@ curl -s -H "Host: payments.api.company.com" http://localhost/
 ## ⚡ Demo 3: Auto-Injecting Resiliency (Mutation)
 
 ### The Problem (The Break)
+
 Cascading service failures are often caused by missing timeout configurations. A developer deploys a route pointing to a slow backend service without specifying any timeouts:
 
 ```bash
@@ -212,9 +223,10 @@ The slow backend is configured to delay responses by 30 seconds. Trigger a reque
 curl -i -H "Host: slow.api.company.com" http://localhost/
 ```
 
-*Expected output: The connection hangs for 30 seconds before returning, occupying gateway capacity.*
+_Expected output: The connection hangs for 30 seconds before returning, occupying gateway capacity._
 
 ### The Solution (The Fix)
+
 Apply the Kyverno mutating policy to inject default timeouts of 15 seconds:
 
 ```bash
@@ -239,7 +251,7 @@ Inspect the live manifest to confirm that the `timeouts` block was mutated and i
 kubectl get httproute slow-route -n production -o yaml
 ```
 
-*Note: Look for `timeouts.request: 15s` inside the spec.*
+_Note: Look for `timeouts.request: 15s` inside the spec._
 
 > [!IMPORTANT]
 > **Production Best Practice: Webhook Availability**
@@ -251,19 +263,21 @@ Test the connection again:
 curl -i -H "Host: slow.api.company.com" http://localhost/
 ```
 
-*Expected output: The connection is terminated after exactly 15 seconds by the Gateway, protecting system resources.*
+_Expected output: The connection is terminated after exactly 15 seconds by the Gateway, protecting system resources._
 
 ---
 
 ## 🌐 Demo 4: [GAMMA](https://gateway-api.sigs.k8s.io/docs/mesh/gamma/) Mesh Internal Guardrails (East-West Traffic)
 
 ### The Concept
+
 The [GAMMA](https://gateway-api.sigs.k8s.io/docs/mesh/gamma/) initiative extends the Kubernetes Gateway API specification to service mesh environments. It allows internal service-to-service routing by binding an `HTTPRoute` directly to a target `Service` (via its `parentRef`) rather than to an external `Gateway`.
 
 Because the API is unified, **the exact same Kyverno policies written for North-South automatically protect East-West (mesh) traffic as well.**
 
 ### The Verification
-Create a GAMMA route inside the cluster that attempts to use a wildcard hostname or lacks timeouts. 
+
+Create a GAMMA route inside the cluster that attempts to use a wildcard hostname or lacks timeouts.
 
 Apply an internal route that violates the wildcard hostname policy:
 
@@ -290,7 +304,7 @@ spec:
 EOF
 ```
 
-*Expected output: Kyverno blocks the request instantly, using the same "restrict-wildcard-hostnames" policy applied in Demo 2.*
+_Expected output: Kyverno blocks the request instantly, using the same "restrict-wildcard-hostnames" policy applied in Demo 2._
 
 Apply an internal route without timeouts:
 
@@ -320,7 +334,7 @@ Inspect the internal route to confirm the timeout mutation was applied:
 kubectl get httproute internal-resilient-route -n production -o yaml
 ```
 
-*Expected output: The `timeouts.request: 15s` block is injected automatically, protecting internal mesh routing.*
+_Expected output: The `timeouts.request: 15s` block is injected automatically, protecting internal mesh routing._
 
 > [!NOTE]
 > **GAMMA Production Policy Architecture:**

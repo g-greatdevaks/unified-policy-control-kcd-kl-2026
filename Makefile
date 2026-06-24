@@ -31,7 +31,7 @@ run-pre-commit:
 	@pre-commit run --all-files
 
 krew-setup:
-	@export PATH="${KREW_ROOT:-$$HOME/.krew}/bin:$$PATH"; \
+	@export PATH="$${KREW_ROOT:-$$HOME/.krew}/bin:$$PATH"; \
 	if ! kubectl krew version >/dev/null 2>&1; then \
 		echo "⏳ Installing Kubectl Krew plugin manager..."; \
 		( \
@@ -58,11 +58,12 @@ krew-setup:
 
 
 test-policies:
-	@echo "Validating Kyverno policy schemas locally..."
-	@if command -v kyverno >/dev/null 2>&1; then \
-		kyverno validate policies/; \
+	@echo "Validating Kyverno policy schemas and dry-running against demo manifests..."
+	@export PATH="$${KREW_ROOT:-$$HOME/.krew}/bin:$$PATH"; \
+	if command -v kyverno >/dev/null 2>&1; then \
+		kyverno apply policies/ --resource demo/gateway-insecure.yaml --resource demo/gateway-secure.yaml --resource demo/route-normal.yaml --resource demo/route-hijacker.yaml --resource demo/route-no-timeout.yaml; \
 	elif kubectl kyverno >/dev/null 2>&1; then \
-		kubectl kyverno validate policies/; \
+		kubectl kyverno apply policies/ --resource demo/gateway-insecure.yaml --resource demo/gateway-secure.yaml --resource demo/route-normal.yaml --resource demo/route-hijacker.yaml --resource demo/route-no-timeout.yaml; \
 	else \
 		echo "Kyverno CLI is not installed. Run 'make krew-setup' or install it from https://kyverno.io/docs/kyverno-cli/"; \
 		exit 1; \

@@ -27,14 +27,14 @@ This workshop is designed to demonstrate the operational balance between develop
 
 ## 📅 Workshop Agenda (30 Minutes)
 
-| Time | Phase | Focus | Hands-on Activity |
-| :--- | :--- | :--- | :--- |
-| **00:00 - 00:05** | Bootstrap and Preparation | Environment Initialization | Execute `setup.sh` to build the Kind cluster and deploy Kgateway/Kyverno |
-| **00:05 - 00:12** | Ingress TLS Compliance | Demo 1: TLS Validation and Audit | Apply insecure Gateway, observe the Admission Gap via PolicyReports, and remediate |
-| **00:12 - 00:18** | Ingress Domain Protection | Demo 2: Hostname Hijacking | Deploy wildcard routes, trigger traffic hijacking, and deploy policy to block |
-| **00:18 - 00:24** | Resilience Mutation | Demo 3: Auto-Injecting Timeouts | Deploy route without timeouts, trigger hanging connections, and deploy mutation policy |
-| **00:24 - 00:28** | East-West Governance | Demo 4: GAMMA Service Mesh | Apply the same validation and mutation rules to internal service mesh traffic |
-| **00:28 - 00:30** | Cleanup and QA | Cluster Teardown | Run `cleanup.sh` and Q&A |
+| Time              | Phase                     | Focus                            | Hands-on Activity                                                                      |
+| :---------------- | :------------------------ | :------------------------------- | :------------------------------------------------------------------------------------- |
+| **00:00 - 00:05** | Bootstrap and Preparation | Environment Initialization       | Execute `setup.sh` to build the Kind cluster and deploy Kgateway/Kyverno               |
+| **00:05 - 00:12** | Ingress TLS Compliance    | Demo 1: TLS Validation and Audit | Apply insecure Gateway, observe the Admission Gap via PolicyReports, and remediate     |
+| **00:12 - 00:18** | Ingress Domain Protection | Demo 2: Hostname Hijacking       | Deploy wildcard routes, trigger traffic hijacking, and deploy policy to block          |
+| **00:18 - 00:24** | Resilience Mutation       | Demo 3: Auto-Injecting Timeouts  | Deploy route without timeouts, trigger hanging connections, and deploy mutation policy |
+| **00:24 - 00:28** | East-West Governance      | Demo 4: GAMMA Service Mesh       | Apply the same validation and mutation rules to internal service mesh traffic          |
+| **00:28 - 00:30** | Cleanup and QA            | Cluster Teardown                 | Run `cleanup.sh` and Q&A                                                               |
 
 ---
 
@@ -120,15 +120,15 @@ graph TD
     subgraph Prod Namespace [Namespace: production]
         RT1[HTTPRoute: payments-route]
     end
-    
+
     %% Ingress Traffic
     Client([External Client]) -->|Port 80/443| GW
     GW -->|Route Selection| RT1
     GW -.->|Attempted Hijack| RT2
-    
+
     RT1 -->|Allowed by Policy| Svc1[payments-svc]
     RT2 -.->|Blocked by Kyverno Policy| Svc2[hijacker-svc]
-    
+
     %% Policy Admission Control
     subgraph Admission Controller
         Policy{Kyverno Engine}
@@ -149,7 +149,7 @@ graph LR
         HTTPRoute[HTTPRoute: internal-resilient-route] -.->|Binds to parentRef| Service
         Service -->|Mutated Timeout| backend[slow-svc pod]
     end
-    
+
     subgraph Policy Engine Namespace
         Kyverno{Kyverno Engine}
     end
@@ -171,12 +171,12 @@ The workshop environment can be bootstrapped using one of two methods:
 
 This path runs the entire environment (Kind, Kubectl, Helm, Runme, and Kyverno) inside a containerized workspace. It does not install files or modify settings on the host workstation.
 
-* **Requirements:**
+- **Requirements:**
 
-   * Docker Desktop or Docker Engine running on the host system.
-   * VS Code with the [Dev Containers Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) installed.
+   - Docker Desktop or Docker Engine running on the host system.
+   - VS Code with the [Dev Containers Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) installed.
 
-* **Instructions:**
+- **Instructions:**
 
 1. Open this repository folder in VS Code.
 2. Click the notification **"Reopen in Container"** when prompted, or open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and execute: `Dev Containers: Reopen in Container`.
@@ -192,27 +192,27 @@ make bootstrap
 
 This path installs all binary dependencies directly onto the host system.
 
-* **Requirements:** Follow the installation script instructions for macOS, Linux, or Windows detailed below.
+- **Requirements:** Follow the installation script instructions for macOS, Linux, or Windows detailed below.
 
 ---
 
 ### 📋 Tool Version Matrix
 
-| Tool / Resource | Tested Version | Minimum Requirement | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Docker Engine** | `29.6.0` | `20.10.x` | Local container runtime engine (Kind provider) |
-| **Kind** | `v0.32.0` | `v0.31.0` | Kubernetes cluster emulator with NodePort forwarding support. Alternatives: [Minikube](https://minikube.sigs.k8s.io/), [K3s](https://k3s.io/), [MicroK8s](https://microk8s.io/), [Colima](https://github.com/abiosoft/colima) |
-| **Kubectl** | `v1.36.2` | `v1.32.0` | Kubernetes command-line client CLI |
-| **Kubernetes API (Server)** | `v1.35.1` (Kind) | `v1.33.0` | Base container orchestration API |
-| **Kubernetes Gateway API** | `v1.5.1` | `v1.1.0` | Routing API resource specifications |
-| **Kgateway** | `v2.3.4` | `v2.3.0` | Envoy proxy traffic gateway API controller |
-| **Kyverno** | `3.8.1` | `3.8.0` | Cluster validation and mutation webhook engine |
-| **Helm** | `v4.2.2` | `v3.8.0` | Deployment tool supporting OCI chart registries |
-| **OpenSSL** | `3.5.5` | `1.1.1` | Certificate generation engine |
-| **VS Code** | `1.85+` | `1.80+` | Workshop editor environment |
-| **Runme Extension** | `v3.0+` | `v2.0+` | Interactive markdown notebook executor |
-| **Krew** | `v0.4.4` | `v0.4.0` | Kubernetes CLI plugin manager |
-| **Kyverno CLI** | `v1.18.1` | `v1.18.0` | Offline Kyverno policy schema validator |
+| Tool / Resource             | Tested Version   | Minimum Requirement | Purpose                                                                                                                                                                                                                       |
+| :-------------------------- | :--------------- | :------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Docker Engine**           | `29.6.0`         | `20.10.x`           | Local container runtime engine (Kind provider)                                                                                                                                                                                |
+| **Kind**                    | `v0.32.0`        | `v0.31.0`           | Kubernetes cluster emulator with NodePort forwarding support. Alternatives: [Minikube](https://minikube.sigs.k8s.io/), [K3s](https://k3s.io/), [MicroK8s](https://microk8s.io/), [Colima](https://github.com/abiosoft/colima) |
+| **Kubectl**                 | `v1.36.2`        | `v1.32.0`           | Kubernetes command-line client CLI                                                                                                                                                                                            |
+| **Kubernetes API (Server)** | `v1.35.1` (Kind) | `v1.33.0`           | Base container orchestration API                                                                                                                                                                                              |
+| **Kubernetes Gateway API**  | `v1.5.1`         | `v1.1.0`            | Routing API resource specifications                                                                                                                                                                                           |
+| **Kgateway**                | `v2.3.4`         | `v2.3.0`            | Envoy proxy traffic gateway API controller                                                                                                                                                                                    |
+| **Kyverno**                 | `3.8.1`          | `3.8.0`             | Cluster validation and mutation webhook engine                                                                                                                                                                                |
+| **Helm**                    | `v4.2.2`         | `v3.8.0`            | Deployment tool supporting OCI chart registries                                                                                                                                                                               |
+| **OpenSSL**                 | `3.5.5`          | `1.1.1`             | Certificate generation engine                                                                                                                                                                                                 |
+| **VS Code**                 | `1.85+`          | `1.80+`             | Workshop editor environment                                                                                                                                                                                                   |
+| **Runme Extension**         | `v3.0+`          | `v2.0+`             | Interactive markdown notebook executor                                                                                                                                                                                        |
+| **Krew**                    | `v0.4.4`         | `v0.4.0`            | Kubernetes CLI plugin manager                                                                                                                                                                                                 |
+| **Kyverno CLI**             | `v1.18.1`        | `v1.18.0`           | Offline Kyverno policy schema validator                                                                                                                                                                                       |
 
 ### 🔗 Dependency Tree
 
@@ -282,7 +282,7 @@ code --install-extension stateful.runme
 VS Code opens standard Markdown (`.md`) files as plain text. To run `workshop.md` in interactive notebook mode:
 
 1. Open **VS Code**.
-2. Open the workshop folder: `/usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026`.
+2. Open the cloned repository folder in VS Code.
 3. Open **`workshop.md`**.
 4. Click the **"Open with Runme"** button located at the top-right corner of the editor tab, or right-click `workshop.md` in the explorer and select **"Open With..."** -> **"Runme Markdown Notebook"**.
 5. Once opened, execute the code cells sequentially by clicking the **"Run"** icon on the left side of each block.
@@ -293,27 +293,27 @@ VS Code opens standard Markdown (`.md`) files as plain text. To run `workshop.md
 
 This repository is structured as a self-contained, automated hands-on environment. The role of each core directory and configuration file is outlined below:
 
-* **[`policies/`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/policies/)**: Contains the Kyverno Policy-as-Code manifests:
+- **[`policies/`](policies/)**: Contains the Kyverno Policy-as-Code manifests:
 
-   * [`restrict-wildcard-hostnames.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/policies/restrict-wildcard-hostnames.yaml): Validates and blocks wildcard hostnames (`*`) and prevents policy bypasses via empty hostname listings.
-   * [`require-corporate-tls-gateway.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/policies/require-corporate-tls-gateway.yaml): Verifies that public-facing HTTPS listeners reference corporate-authorized wildcard TLS secrets.
-   * [`inject-default-httproute-timeouts.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/policies/inject-default-httproute-timeouts.yaml): Automatically mutates `HTTPRoute` resources to inject default timeouts if omitted.
+   - [`restrict-wildcard-hostnames.yaml`](policies/restrict-wildcard-hostnames.yaml): Validates and blocks wildcard hostnames (`*`) and prevents policy bypasses via empty hostname listings.
+   - [`require-corporate-tls-gateway.yaml`](policies/require-corporate-tls-gateway.yaml): Verifies that public-facing HTTPS listeners reference corporate-authorized wildcard TLS secrets.
+   - [`inject-default-httproute-timeouts.yaml`](policies/inject-default-httproute-timeouts.yaml): Automatically mutates `HTTPRoute` resources to inject default timeouts if omitted.
 
-* **[`demo/`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/)**: Houses the target application deployments and test gateway/route manifests:
+- **[`demo/`](demo/)**: Houses the target application deployments and test gateway/route manifests:
 
-   * [`apps/apps.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/apps/apps.yaml): Deploys the mock microservices (payments, slow-svc, and hijacker-svc) hardened with container-level security contexts.
-   * [`gateway-parameters.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/gateway-parameters.yaml): Overrides Kgateway service configurations to configure static local NodePorts (`30080`/`30443`).
-   * [`gateway-insecure.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/gateway-insecure.yaml) / [`gateway-secure.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/gateway-secure.yaml): Represents non-compliant and compliant gateway configurations referencing the NodePort parameter settings.
-   * [`route-normal.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/route-normal.yaml) / [`route-hijacker.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/route-hijacker.yaml) / [`route-no-timeout.yaml`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/demo/route-no-timeout.yaml): Traffic routing definitions to test different policy rules.
+   - [`apps/apps.yaml`](demo/apps/apps.yaml): Deploys the mock microservices (payments, slow-svc, and hijacker-svc) hardened with container-level security contexts.
+   - [`gateway-parameters.yaml`](demo/gateway-parameters.yaml): Overrides Kgateway service configurations to configure static local NodePorts (`30080`/`30443`).
+   - [`gateway-insecure.yaml`](demo/gateway-insecure.yaml) / [`gateway-secure.yaml`](demo/gateway-secure.yaml): Represents non-compliant and compliant gateway configurations referencing the NodePort parameter settings.
+   - [`route-normal.yaml`](demo/route-normal.yaml) / [`route-hijacker.yaml`](demo/route-hijacker.yaml) / [`route-no-timeout.yaml`](demo/route-no-timeout.yaml): Traffic routing definitions to test different policy rules.
 
-* **[`setup.sh`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/setup.sh)**: Cluster bootstrap script. Automates Kind cluster provisioning, NodePort overrides, OpenSSL certificate generation, and installs Kgateway and Kyverno.
-* **[`cleanup.sh`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/cleanup.sh)**: Cleans up the Kind cluster and host Docker networking.
-* **[`Makefile`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/Makefile)**: Task runner automating bootstrap, teardown, and dry-run syntax validations.
-* **[`workshop.md`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/workshop.md)**: The interactive lab playbook designed for Runme.
-* **[`multicluster.md`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/multicluster.md)**: Advanced topology guide extending policy boundaries to connected clusters.
-* **[`LICENSE`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/LICENSE)**: Standard Apache License 2.0.
-* **[`CONTRIBUTING.md`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/CONTRIBUTING.md)**: Guidelines explaining how to submit issues or pull requests.
-* **[`.devcontainer/`](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/.devcontainer/)**: Configuration folder provisioning the cloud Codespaces / devcontainer workspace environment.
+- **[`setup.sh`](setup.sh)**: Cluster bootstrap script. Automates Kind cluster provisioning, NodePort overrides, OpenSSL certificate generation, and installs Kgateway and Kyverno.
+- **[`cleanup.sh`](cleanup.sh)**: Cleans up the Kind cluster and host Docker networking.
+- **[`Makefile`](Makefile)**: Task runner automating bootstrap, teardown, and dry-run syntax validations.
+- **[`workshop.md`](workshop.md)**: The interactive lab playbook designed for Runme.
+- **[`multicluster.md`](multicluster.md)**: Advanced topology guide extending policy boundaries to connected clusters.
+- **[`LICENSE`](LICENSE)**: Standard Apache License 2.0.
+- **[`CONTRIBUTING.md`](CONTRIBUTING.md)**: Guidelines explaining how to submit issues or pull requests.
+- **[`.devcontainer/`](.devcontainer/)**: Configuration folder provisioning the cloud Codespaces / devcontainer workspace environment.
 
 ---
 
@@ -343,7 +343,7 @@ Initialize the local Kind cluster and install Kgateway, Kyverno, sample applicat
 
 ### 2. Run the Interactive Lab
 
-Open [workshop.md](file:///usr/local/google/home/anmolsachdeva/unified-policy-control-kcd-kl-2026/workshop.md) using VS Code and the **Runme** extension. Execute the commands sequentially to run through:
+Open [workshop.md](workshop.md) using VS Code and the **Runme** extension. Execute the commands sequentially to run through:
 
 - **Demo 1:** Enforcing HTTPS corporate TLS compliance and analyzing the admission gap with `PolicyReports`.
 - **Demo 2:** Simulating domain takeover/wildcard hijacking and blocking it.
@@ -354,25 +354,25 @@ Open [workshop.md](file:///usr/local/google/home/anmolsachdeva/unified-policy-co
 
 The repository contains automated tasks to validate configurations, manage plugins, and run style lints:
 
-* **Install Kubectl Plugins:** Setup the Krew plugin manager and install the `kyverno` and `neat` CLI plugins:
+- **Install Kubectl Plugins:** Setup the Krew plugin manager and install the `kyverno` and `neat` CLI plugins:
 
 ```bash
 make krew-setup
 ```
 
-* **Validate Policy Schemas Offline:** Use the Kyverno CLI to validate the syntax of all policies in the `policies/` directory without applying them to a live cluster:
+- **Validate Policy Schemas Offline:** Use the Kyverno CLI to validate the syntax of all policies in the `policies/` directory without applying them to a live cluster:
 
 ```bash
 make test-policies
 ```
 
-* **Run Pre-Commit Hooks Manually:** Run formatting, trailing whitespace fixes, and secrets scans on all files:
+- **Run Pre-Commit Hooks Manually:** Run formatting, trailing whitespace fixes, and secrets scans on all files:
 
 ```bash
 make run-pre-commit
 ```
 
-* **Validate Manifests via API Server Dry-Run:** Perform client-side dry-run validation checks on all manifests in the cluster:
+- **Validate Manifests via API Server Dry-Run:** Perform client-side dry-run validation checks on all manifests in the cluster:
 
 ```bash
 make validate
@@ -390,7 +390,7 @@ make teardown
 
 ## 🧠 Key Takeaways
 
-- **The Admission Gap:** Kubernetes admission webhooks evaluate *active requests* (create, update, delete). Existing workloads are not retroactively modified upon policy deployment. Background audit scans and `PolicyReport` controllers are required for complete visibility.
+- __The Admission Gap:__ Kubernetes admission webhooks evaluate _active requests_ (create, update, delete). Existing workloads are not retroactively modified upon policy deployment. Background audit scans and `PolicyReport` controllers are required for complete visibility.
 - **Policy Automation in Distributed Ownership Models:** Distributing routing configuration to application namespaces reduces cross-team dependencies but shifts configuration governance. Automated policy validation provides a mechanism to verify configurations against compliance baselines at scale.
 - **Unified Routing Schema Alignment:** Standardizing internal and external routing on the Gateway API `HTTPRoute` schema enables applying identical validation and mutation policies to both edge ingress and service mesh topologies (via the GAMMA specification).
 - **Resource Hardening Boundaries:** Hardened configurations require setting runtime boundaries (read-only filesystems, dropping kernel capabilities, non-root user settings) and rejecting inputs that attempt to bypass policies via omitted fields (such as empty hostname blocks).
@@ -405,37 +405,37 @@ This section outlines the operational trade-offs, limits, and mitigation strateg
 
 Operating Kyverno as a Validating/Mutating Webhook requires the Kubernetes API server to perform network round-trips to the Kyverno pods for every write transaction (create, update, delete) on targeted resources.
 
-* **The Limit:** This HTTP call introduces admission latency (typically 50ms–200ms). Under high-velocity scaling (such as horizontal pod autoscaling), the webhook controller can become a bottleneck.
-* **Mitigation Strategy:**
-   * **Shift-Left CLI Testing:** Run validations in pull request pipelines using the [Kyverno CLI](https://kyverno.io/docs/kyverno-cli/) before resources reach the cluster, catching errors early and reducing runtime controller load.
-   * **Tuning Webhook Replication:** Deploy Kyverno in a High Availability (HA) configuration. Refer to the [Kyverno Performance and Sizing Guide](https://kyverno.io/docs/installation/performance/) for tuning instructions.
+- **The Limit:** This HTTP call introduces admission latency (typically 50ms–200ms). Under high-velocity scaling (such as horizontal pod autoscaling), the webhook controller can become a bottleneck.
+- **Mitigation Strategy:**
+   - **Shift-Left CLI Testing:** Run validations in pull request pipelines using the [Kyverno CLI](https://kyverno.io/docs/kyverno-cli/) before resources reach the cluster, catching errors early and reducing runtime controller load.
+   - **Tuning Webhook Replication:** Deploy Kyverno in a High Availability (HA) configuration. Refer to the [Kyverno Performance and Sizing Guide](https://kyverno.io/docs/installation/performance/) for tuning instructions.
 
 ### 2. The Mutating Webhook Availability Dilemma
 
 Mutating webhooks introduce operational dependency risk during controller down-times:
 
-* **The Limit:** Setting the Webhook Configuration to `FailurePolicy: Fail` protects compliance but halts deployments if Kyverno is offline. Setting it to `FailurePolicy: Ignore` preserves uptime but bypasses mutations, introducing configuration drift.
-* **Mitigation Strategy:**
-   * **Customizing Webhook Scopes:** Use namespace selectors in Kyverno configs to limit webhook scope, bypassing core namespaces (like `kube-system`). Refer to the [Kyverno Webhook Customization Guide](https://kyverno.io/docs/installation/customizing-webhook-configurations/).
-   * **GitOps Linting Fallbacks:** Enforce default values using Helm templates or Kustomize defaults in Git repositories before deployment, treating the mutating webhook as a secondary safety net.
+- **The Limit:** Setting the Webhook Configuration to `FailurePolicy: Fail` protects compliance but halts deployments if Kyverno is offline. Setting it to `FailurePolicy: Ignore` preserves uptime but bypasses mutations, introducing configuration drift.
+- **Mitigation Strategy:**
+   - **Customizing Webhook Scopes:** Use namespace selectors in Kyverno configs to limit webhook scope, bypassing core namespaces (like `kube-system`). Refer to the [Kyverno Webhook Customization Guide](https://kyverno.io/docs/installation/customizing-webhook-configurations/).
+   - **GitOps Linting Fallbacks:** Enforce default values using Helm templates or Kustomize defaults in Git repositories before deployment, treating the mutating webhook as a secondary safety net.
 
 ### 3. GAMMA Service Mesh Implementation Variance
 
 While the GAMMA initiative standardizes service mesh routing using standard schemas, vendor implementation coverage varies:
 
-* **The Limit:** Not all service mesh controllers support the complete GAMMA specification. Some meshes only support traffic splitting (routing), while lacking support for advanced capabilities like standard `BackendTLSPolicy` attachments. Cross-namespace routing boundaries also vary by mesh implementation.
-* **Mitigation Strategy:**
-   * **Verify Specification Compliance:** Cross-reference controller capabilities with the official [Gateway API Conformance Reports](https://gateway-api.sigs.k8s.io/implementations/conformance/).
-   * **Vendor Custom Resources Fallbacks:** For unsupported standard specifications, fall back to vendor-specific policy configurations (e.g. Istio custom resources) while keeping the core routing standardized on `HTTPRoute`.
+- **The Limit:** Not all service mesh controllers support the complete GAMMA specification. Some meshes only support traffic splitting (routing), while lacking support for advanced capabilities like standard `BackendTLSPolicy` attachments. Cross-namespace routing boundaries also vary by mesh implementation.
+- **Mitigation Strategy:**
+   - **Verify Specification Compliance:** Cross-reference controller capabilities with the official [Gateway API Conformance Reports](https://gateway-api.sigs.k8s.io/implementations/conformance/).
+   - **Vendor Custom Resources Fallbacks:** For unsupported standard specifications, fall back to vendor-specific policy configurations (e.g. Istio custom resources) while keeping the core routing standardized on `HTTPRoute`.
 
 ### 4. Background Compliance Window
 
 Although background scans audit existing resources, Kyverno does not run background validation continuously due to CPU/memory considerations.
 
-* **The Limit:** Scans run on a periodic schedule, meaning there is a temporal window during which a non-compliant resource can run undetected if it was created before the validating policy was applied.
-* **Mitigation Strategy:**
-   * **Continuous GitOps Reconciliation:** Use GitOps controllers like ArgoCD or FluxCD, which continuously reconcile live cluster configurations against Git. Refer to [ArgoCD Automated Sync Options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/).
-   * **Exporter Alerting:** Deploy [Policy Reporter](https://kyverno.github.io/policy-reporter/) to stream PolicyReport violations to Prometheus, Slack, or Elasticsearch, ensuring immediate alerting when violations are detected.
+- **The Limit:** Scans run on a periodic schedule, meaning there is a temporal window during which a non-compliant resource can run undetected if it was created before the validating policy was applied.
+- **Mitigation Strategy:**
+   - **Continuous GitOps Reconciliation:** Use GitOps controllers like ArgoCD or FluxCD, which continuously reconcile live cluster configurations against Git. Refer to [ArgoCD Automated Sync Options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/).
+   - **Exporter Alerting:** Deploy [Policy Reporter](https://kyverno.github.io/policy-reporter/) to stream PolicyReport violations to Prometheus, Slack, or Elasticsearch, ensuring immediate alerting when violations are detected.
 
 ---
 
@@ -443,23 +443,22 @@ Although background scans audit existing resources, Kyverno does not run backgro
 
 ### Ankit Kotnala
 
-* **Title**: AI Consultant, Google
-* **LinkedIn**: [@kotnala](https://www.linkedin.com/in/kotnala)
-* **Twitter**: [@kotnalankit](https://www.twitter.com/kotnalankit)
-* **Sessionize**: [sessionize.com/ankit-kotnala](https://sessionize.com/ankit-kotnala)
+- **Title**: AI Consultant, Google
+- **LinkedIn**: [@kotnala](https://www.linkedin.com/in/kotnala)
+- **Twitter**: [@kotnalankit](https://www.twitter.com/kotnalankit)
+- **Sessionize**: [sessionize.com/ankit-kotnala](https://sessionize.com/ankit-kotnala)
 
 ### Anmol Krishan Sachdeva
 
-* **Title**: Sr. Solutions Engineer (Platform Engineering), Google
-* **LinkedIn**: [@greatdevaks](https://www.linkedin.com/in/greatdevaks)
-* **Twitter**: [@greatdevaks](https://www.twitter.com/greatdevaks)
-* **Sessionize**: [sessionize.com/greatdevaks](http://sessionize.com/greatdevaks)
+- **Title**: Sr. Solutions Engineer (Platform Engineering), Google
+- **LinkedIn**: [@greatdevaks](https://www.linkedin.com/in/greatdevaks)
+- **Twitter**: [@greatdevaks](https://www.twitter.com/greatdevaks)
+- **Sessionize**: [sessionize.com/greatdevaks](http://sessionize.com/greatdevaks)
 
 ---
 
 ## ⚠️ Disclaimer
 
-* The content and views presented during the session are the authors' own and not of any organizations they are associated with or employed at.
-* **The code shown in this repository is for illustration and educational purposes only.**
-   * It is not production-grade; error handling, security, and scalability are not fully addressed.
-
+- The content and views presented during the session are the authors' own and not of any organizations they are associated with or employed at.
+- **The code shown in this repository is for illustration and educational purposes only.**
+   - It is not production-grade; error handling, security, and scalability are not fully addressed.

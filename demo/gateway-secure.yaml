@@ -13,30 +13,30 @@ spec:
       kind: GatewayParameters
       name: nodeport-gateway-params
   listeners:
-  - name: https-listener
-    protocol: HTTPS
-    port: 443
-    # PRODUCTION TIP: In production, cert-manager should be used to automatically
-    # provision and rotate corporate certificates in this secret resource.
-    tls:
-      mode: Terminate
-      certificateRefs:
-      - name: corp-tls-secret
-    # PRODUCTION TIP: In a multi-tenant production environment, restrict route attachments
-    # to authorized namespaces using a label selector instead of 'from: All':
-    # allowedRoutes:
-    #   namespaces:
-    #     from: Selector
-    #     selector:
-    #       matchLabels:
-    #         kubernetes.io/metadata.name: production
-    # This prevents development namespaces from binding routes to this production gateway.
-    allowedRoutes:
-      namespaces:
-        from: All
-  - name: http-listener
-    protocol: HTTP
-    port: 80
-    allowedRoutes:
-      namespaces:
-        from: All
+    - name: https-listener
+      protocol: HTTPS
+      port: 443
+      # PRODUCTION TIP: In production, cert-manager should be used to automatically
+      # provision and rotate corporate certificates in this secret resource.
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: corp-tls-secret
+      # PRODUCTION TIP: In a multi-tenant production environment, restrict route attachments
+      # to authorized namespaces using a label selector instead of 'from: All':
+      # allowedRoutes:
+      #   namespaces:
+      #     from: Selector
+      #     selector:
+      #       matchLabels:
+      #         kubernetes.io/metadata.name: production
+      # This prevents development namespaces from binding routes to this production gateway.
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: http-listener
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All

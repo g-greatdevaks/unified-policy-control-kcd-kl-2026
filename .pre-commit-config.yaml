@@ -3,6 +3,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-yaml
+        args: [--allow-multiple-documents]
       - id: check-added-large-files
         args: [--maxkb=500]
       - id: end-of-file-fixer

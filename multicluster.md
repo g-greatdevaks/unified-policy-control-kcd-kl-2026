@@ -5,11 +5,13 @@ This document details the configuration requirements to extend the single-cluste
 ---
 
 ## 📡 Topology Overview
+
 A typical multi-cluster setup consists of:
+
 1.  **Cluster West (Ingress Plane / Attacker and Victim):** Houses the public Gateway resource and external ingress traffic handlers.
 2.  **Cluster East (Internal Plane / Protected Services):** Houses backend services that must not be exposed to the public internet directly.
 
-The clusters are connected via **Cilium Cluster Mesh** or **Kgateway Multi-Cluster routing**. 
+The clusters are connected via **Cilium Cluster Mesh** or **Kgateway Multi-Cluster routing**.
 
 For a complete architectural reference on configuring multi-cluster container connections and active threat containment, refer to the [CiliumCon NA 2025 Network Immune System Repository](https://github.com/g-greatdevaks/network-immune-system-ciliumcon).
 
@@ -60,12 +62,16 @@ EOF
 Because both clusters run the Kubernetes Gateway API and Kyverno, the policies are applied uniformly to both:
 
 ### West Cluster (Ingress Control)
+
 Apply the following policies to protect the public entry points:
+
 - `require-corporate-tls-gateway`: Ensures that all external-facing Gateways use the audited wildcard certificates.
 - `restrict-wildcard-hostnames`: Prevents developers from deploying routes that hijack the entire namespace or ingress class.
 
 ### East Cluster (Service Mesh / GAMMA Control)
+
 Apply the following policies to protect internal communication:
+
 - `inject-default-httproute-timeouts`: Injects timeouts automatically onto internal `HTTPRoutes` pointing to peer services in the mesh. This prevents thread pool exhaustion and hanging service calls during cross-cluster network lag.
 
 ---

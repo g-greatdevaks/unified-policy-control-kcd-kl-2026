@@ -7,16 +7,16 @@ metadata:
   annotations:
     policies.kyverno.io/title: Inject Default Timeouts for HTTPRoutes
     policies.kyverno.io/description: >-
-      Ensures every HTTPRoute has a baseline request timeout to prevent 
+      Ensures every HTTPRoute has a baseline request timeout to prevent
       hanging connections and resource exhaustion.
 spec:
   rules:
     - name: set-default-request-timeout
       match:
         any:
-        - resources:
-            kinds:
-              - gateway.networking.k8s.io/v1/HTTPRoute
+          - resources:
+              kinds:
+                - gateway.networking.k8s.io/v1/HTTPRoute
       # PRODUCTION TIP: Exclude internal control plane routes or system services
       # that natively handle extremely long requests (e.g. log streaming, webhook web controllers)
       # from automatic timeout mutation.

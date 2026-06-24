@@ -12,7 +12,8 @@
     },
     "ghcr.io/devcontainers-extra/features/kind:1": {
       "version": "0.32.0"
-    }
+    },
+    "ghcr.io/devcontainers-contrib/features/pre-commit:2": {}
   },
   "customizations": {
     "vscode": {

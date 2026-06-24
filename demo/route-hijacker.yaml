@@ -5,12 +5,12 @@ metadata:
   namespace: development
 spec:
   parentRefs:
-  - name: external-gateway
-    namespace: production
+    - name: external-gateway
+      namespace: production
   hostnames:
-  - "*.api.company.com"  # Wildcard hijacker!
+    - "*.api.company.com" # Wildcard hijacker!
   rules:
-  - backendRefs:
-    - name: hijacker-svc
-      namespace: development
-      port: 80
+    - backendRefs:
+        - name: hijacker-svc
+          namespace: development
+          port: 80

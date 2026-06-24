@@ -7,7 +7,7 @@ metadata:
   annotations:
     policies.kyverno.io/title: Restrict Wildcard Hostnames
     policies.kyverno.io/description: >-
-      Wildcard hostnames can lead to unintended traffic routing and security risks. 
+      Wildcard hostnames can lead to unintended traffic routing and security risks.
       This policy prevents the creation of HTTPRoutes using wildcards or omitting hostnames.
 spec:
   # PRODUCTION TIP: Set validationFailureAction to 'Audit' when rolling out new policies.
@@ -18,9 +18,9 @@ spec:
     - name: block-wildcard-hosts
       match:
         any:
-        - resources:
-            kinds:
-              - gateway.networking.k8s.io/v1/HTTPRoute
+          - resources:
+              kinds:
+                - gateway.networking.k8s.io/v1/HTTPRoute
       # PRODUCTION TIP: Exclude core infrastructure namespaces (e.g., kube-system,
       # kyverno, kgateway-system) from global policies to prevent accidental
       # disruption of system control planes.
@@ -31,16 +31,19 @@ spec:
       #         - kube-system
       #         - kyverno
       #         - kgateway-system
+      preconditions:
+        all:
+          - key: "{{ request.object.spec.hostnames || `[]` | length(@) }}"
+            operator: GreaterThan
+            value: 0
       validate:
         message: "Wildcard hostnames (containing '*') are strictly prohibited."
-        foreach:
-        - list: "request.object.spec.hostnames"
-          deny:
-            conditions:
-              any:
-              - key: "{{ element }}"
-                operator: Contains
-                value: "*"
+        deny:
+          conditions:
+            all:
+              - key: '{{ request.object.spec.hostnames[?contains(@, `"*"`)] | length(@) }}'
+                operator: GreaterThan
+                value: 0
 
     # SECURITY HARDENING: In Gateway API, omitting the 'hostnames' field entirely
     # makes the route implicitly match all hosts (acts as a global wildcard).
@@ -48,9 +51,9 @@ spec:
     - name: enforce-explicit-hostnames
       match:
         any:
-        - resources:
-            kinds:
-              - gateway.networking.k8s.io/v1/HTTPRoute
+          - resources:
+              kinds:
+                - gateway.networking.k8s.io/v1/HTTPRoute
       # PRODUCTION TIP: Apply namespace exclusion rules here as well to avoid
       # blocking system operators generating dynamic internal traffic routes.
       # exclude:

@@ -5,11 +5,11 @@ metadata:
   namespace: production
 spec:
   parentRefs:
-  - name: external-gateway
-    namespace: production
+    - name: external-gateway
+      namespace: production
   hostnames:
-  - "slow.api.company.com"
+    - "slow.api.company.com"
   rules:
-  - backendRefs:
-    - name: slow-svc
-      port: 80
+    - backendRefs:
+        - name: slow-svc
+          port: 80

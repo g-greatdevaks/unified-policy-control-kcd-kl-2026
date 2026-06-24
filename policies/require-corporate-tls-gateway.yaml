@@ -8,10 +8,10 @@ metadata:
   annotations:
     policies.kyverno.io/title: Require Corporate TLS Certificate
     policies.kyverno.io/description: >-
-      Ensures that all Gateway HTTPS listeners use the corporate wildcard certificate 
+      Ensures that all Gateway HTTPS listeners use the corporate wildcard certificate
       secret for HTTPS traffic.
 spec:
-  # PRODUCTION TIP: Always deploy in 'Audit' mode first. Check policy validation metrics 
+  # PRODUCTION TIP: Always deploy in 'Audit' mode first. Check policy validation metrics
   # or generated PolicyReport objects, and resolve outstanding issues before setting to 'Enforce'.
   validationFailureAction: Enforce
   background: true
@@ -19,10 +19,10 @@ spec:
     - name: check-tls-cert-ref
       match:
         any:
-        - resources:
-            kinds:
-              - gateway.networking.k8s.io/v1/Gateway
-      # PRODUCTION TIP: Add exclude blocks for namespaces managed by administrators or 
+          - resources:
+              kinds:
+                - gateway.networking.k8s.io/v1/Gateway
+      # PRODUCTION TIP: Add exclude blocks for namespaces managed by administrators or
       # automated infrastructure testing pipelines that legitimately require custom certs.
       # exclude:
       #   any:
@@ -32,16 +32,16 @@ spec:
       validate:
         message: "All Gateway HTTPS listeners must reference the 'corp-tls-secret'."
         foreach:
-        - list: "request.object.spec.listeners"
-          preconditions:
-            all:
-            - key: "{{ element.protocol }}"
-              operator: Equals
-              value: HTTPS
-          pattern:
-            tls:
-              # PRODUCTION TIP: In production environments, cert-manager should be used
-              # to automatically provision and rotate this secret ('corp-tls-secret')
-              # bound to a trusted CA issuer (e.g. Let's Encrypt or HashiCorp Vault).
-              certificateRefs:
-                - name: "corp-tls-secret"
+          - list: "request.object.spec.listeners"
+            preconditions:
+              all:
+                - key: "{{ element.protocol }}"
+                  operator: Equals
+                  value: HTTPS
+            pattern:
+              tls:
+                # PRODUCTION TIP: In production environments, cert-manager should be used
+                # to automatically provision and rotate this secret ('corp-tls-secret')
+                # bound to a trusted CA issuer (e.g. Let's Encrypt or HashiCorp Vault).
+                certificateRefs:
+                  - name: "corp-tls-secret"
