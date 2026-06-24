@@ -128,6 +128,7 @@ Test that traffic successfully routes to the Payments service (mocked to return 
 
 ```bash
 curl -s -H "Host: payments.api.company.com" http://localhost/
+# curl -s -H "Host: checkout.api.company.com" http://localhost/
 ```
 
 Now, a developer in the `development` namespace unintentionally deploys a wildcard route `*.api.company.com` pointing to a test service:
@@ -136,13 +137,13 @@ Now, a developer in the `development` namespace unintentionally deploys a wildca
 kubectl apply -f demo/route-hijacker.yaml
 ```
 
-Test the payments endpoint again:
+Test a new corporate endpoint (e.g. checkout.api.company.com) that should be protected:
 
 ```bash
-curl -s -H "Host: payments.api.company.com" http://localhost/
+curl -s -H "Host: checkout.api.company.com" http://localhost/
 ```
 
-_Expected output: The request returns "HIJACKED! Traffic routed to Attacker Service", showing that the wildcard route hijacked the legitimate traffic._
+_Expected output: The request returns "HIJACKED! Traffic routed to Attacker Service", showing that the wildcard route hijacked routing for the corporate subdomain._
 
 ### The Solution (The Fix)
 

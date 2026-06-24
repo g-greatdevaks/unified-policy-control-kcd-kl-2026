@@ -21,6 +21,9 @@ spec:
           - resources:
               kinds:
                 - gateway.networking.k8s.io/v1/HTTPRoute
+              operations:
+                - CREATE
+                - UPDATE
       # PRODUCTION TIP: Exclude core infrastructure namespaces (e.g., kube-system,
       # kyverno, kgateway-system) from global policies to prevent accidental
       # disruption of system control planes.

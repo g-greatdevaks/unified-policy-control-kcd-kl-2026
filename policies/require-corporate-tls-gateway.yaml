@@ -22,6 +22,9 @@ spec:
           - resources:
               kinds:
                 - gateway.networking.k8s.io/v1/Gateway
+              operations:
+                - CREATE
+                - UPDATE
       # PRODUCTION TIP: Add exclude blocks for namespaces managed by administrators or
       # automated infrastructure testing pipelines that legitimately require custom certs.
       # exclude:
