@@ -89,13 +89,14 @@ kubectl get policyreports -n production
 
 ### Verifying Policy Enforcement
 
-Attempt to update the insecure Gateway or redeploy it to trigger admission control:
+Delete the insecure Gateway first to clear the pre-existing state, then attempt to recreate it to trigger admission control:
 
 ```bash
+kubectl delete -f demo/gateway-insecure.yaml
 kubectl apply -f demo/gateway-insecure.yaml
 ```
 
-_Expected output: The API server rejects the request with a validation error._
+_Expected output: The API server rejects the creation request with a validation error stating it must reference 'corp-tls-secret'._
 
 Now deploy the compliant Gateway manifest:
 
