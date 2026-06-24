@@ -57,6 +57,14 @@ spec:
           - resources:
               kinds:
                 - gateway.networking.k8s.io/v1/HTTPRoute
+              operations:
+                - CREATE
+                - UPDATE
+      preconditions:
+        all:
+          - key: "{{ request.object.spec.parentRefs[?kind == 'Service'] | length(@) }}"
+            operator: Equals
+            value: 0
       # PRODUCTION TIP: Apply namespace exclusion rules here as well to avoid
       # blocking system operators generating dynamic internal traffic routes.
       # exclude:
