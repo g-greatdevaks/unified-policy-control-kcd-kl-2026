@@ -225,11 +225,11 @@ The slow backend is configured to delay responses by 30 seconds. Trigger a reque
 curl -i -H "Host: slow.api.company.com" http://localhost/
 ```
 
-_Expected output: The connection hangs for 30 seconds before returning, occupying gateway capacity._
+_Expected output: The connection is terminated after 15 seconds due to Envoy's internal default timeout, returning a 504 Gateway Timeout._
 
 ### The Solution (The Fix)
 
-Apply the Kyverno mutating policy to inject default timeouts of 15 seconds:
+Apply the Kyverno mutating policy to inject default timeouts of 5 seconds:
 
 ```bash
 kubectl apply -f policies/inject-default-httproute-timeouts.yaml
@@ -253,7 +253,7 @@ Inspect the live manifest to confirm that the `timeouts` block was mutated and i
 kubectl get httproute slow-route -n production -o yaml
 ```
 
-_Note: Look for `timeouts.request: 15s` inside the spec._
+_Note: Look for `timeouts.request: 5s` inside the spec._
 
 > [!IMPORTANT]
 > **Production Best Practice: Webhook Availability**
@@ -265,7 +265,15 @@ Test the connection again:
 curl -i -H "Host: slow.api.company.com" http://localhost/
 ```
 
-_Expected output: The connection is terminated after exactly 15 seconds by the Gateway, protecting system resources._
+_Expected output: The connection is terminated after exactly 5 seconds by the Gateway (compared to the 15-second baseline before the policy), protecting system resources._
+
+> [!NOTE]
+> **Why Mutate timeouts if Envoy has a Default Fallback?**
+> While Envoy-based controllers (like Kgateway) default to a 15-second timeout if none is declared, relying on default proxy fallbacks is a risk:
+>
+> 1. **Provider Drift:** Different ingress controllers default to different limits (e.g. Nginx defaults to 60s, Traefik defaults to infinite/no timeout). Explicit injection ensures vendor-agnostic resilience.
+> 2. **SLO Control:** Enables platform teams to enforce company-standard fail-fast limits (e.g. 5s) automatically.
+> 3. **Declarative Auditing:** Mutation writes the timeout directly into the `HTTPRoute` spec, making it visible during audits (via `kubectl get httproute -o yaml`).
 
 ---
 

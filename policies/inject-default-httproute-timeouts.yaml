@@ -26,11 +26,14 @@ spec:
       #       namespaces:
       #         - kube-system
       mutate:
-        patchStrategicMerge:
-          spec:
-            rules:
-              - (backendRefs): "*"
-                +(timeouts):
-                  # PRODUCTION TIP: In production, timeout defaults must be calibrated
-                  # to align with corporate Service Level Objectives (SLOs) and backend capabilities.
-                  request: 15s
+        foreach:
+          - list: "request.object.spec.rules"
+            preconditions:
+              all:
+                - key: "{{ element.timeouts || '' }}"
+                  operator: Equals
+                  value: ""
+            patchesJson6902: |-
+              - op: add
+                path: "/spec/rules/{{elementIndex}}/timeouts"
+                value: {"request": "5s"}
