@@ -15,3 +15,10 @@ Thumbs.db
 
 # Local logging
 *.log
+
+# Node dependency directory
+node_modules/
+
+# Python compiled bytecode and cache
+__pycache__/
+*.pyc
