@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Kyverno-3.8.1-blue?logo=kyverno&logoColor=white" alt="Kyverno Version" />
   <img src="https://img.shields.io/badge/Gateway%20API-v1.5.1-blue?logo=kubernetes&logoColor=white" alt="Gateway API Version" />
   <img src="https://img.shields.io/badge/Kgateway-v2.3.4-blue?logo=envoyproxy&logoColor=white" alt="Kgateway Version" />
-  <img src="https://img.shields.io/badge/Kind-v0.20.0-blue?logo=kubernetes&logoColor=white" alt="Kind Version" />
+  <img src="https://img.shields.io/badge/Kind-v0.32.0-blue?logo=kubernetes&logoColor=white" alt="Kind Version" />
   <img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License" />
 </div>
 
@@ -173,8 +173,8 @@ This path runs the entire environment (Kind, Kubectl, Helm, Runme, and Kyverno) 
 
 - **Requirements:**
 
-   - Docker Desktop or Docker Engine running on the host system.
-   - VS Code with the [Dev Containers Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) installed.
+  - Docker Desktop or Docker Engine running on the host system.
+  - VS Code with the [Dev Containers Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) installed.
 
 - **Instructions:**
 
@@ -252,7 +252,7 @@ curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stabl
 sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 
 # Install Kind
-curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.20.0/kind-linux-amd64
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.32.0/kind-linux-amd64
 chmod +x ./kind
 sudo mv ./kind /usr/local/bin/kind
 
@@ -295,16 +295,16 @@ This repository is structured as a self-contained, automated hands-on environmen
 
 - **[`policies/`](policies/)**: Contains the Kyverno Policy-as-Code manifests:
 
-   - [`restrict-wildcard-hostnames.yaml`](policies/restrict-wildcard-hostnames.yaml): Validates and blocks wildcard hostnames (`*`) and prevents policy bypasses via empty hostname listings.
-   - [`require-corporate-tls-gateway.yaml`](policies/require-corporate-tls-gateway.yaml): Verifies that public-facing HTTPS listeners reference corporate-authorized wildcard TLS secrets.
-   - [`inject-default-httproute-timeouts.yaml`](policies/inject-default-httproute-timeouts.yaml): Automatically mutates `HTTPRoute` resources to inject default timeouts if omitted.
+  - [`restrict-wildcard-hostnames.yaml`](policies/restrict-wildcard-hostnames.yaml): Validates and blocks wildcard hostnames (`*`) and prevents policy bypasses via empty hostname listings.
+  - [`require-corporate-tls-gateway.yaml`](policies/require-corporate-tls-gateway.yaml): Verifies that public-facing HTTPS listeners reference corporate-authorized wildcard TLS secrets.
+  - [`inject-default-httproute-timeouts.yaml`](policies/inject-default-httproute-timeouts.yaml): Automatically mutates `HTTPRoute` resources to inject default timeouts if omitted.
 
 - **[`demo/`](demo/)**: Houses the target application deployments and test gateway/route manifests:
 
-   - [`apps/apps.yaml`](demo/apps/apps.yaml): Deploys the mock microservices (payments, slow-svc, and hijacker-svc) hardened with container-level security contexts.
-   - [`gateway-parameters.yaml`](demo/gateway-parameters.yaml): Overrides Kgateway service configurations to configure static local NodePorts (`30080`/`30443`).
-   - [`gateway-insecure.yaml`](demo/gateway-insecure.yaml) / [`gateway-secure.yaml`](demo/gateway-secure.yaml): Represents non-compliant and compliant gateway configurations referencing the NodePort parameter settings.
-   - [`route-normal.yaml`](demo/route-normal.yaml) / [`route-hijacker.yaml`](demo/route-hijacker.yaml) / [`route-no-timeout.yaml`](demo/route-no-timeout.yaml): Traffic routing definitions to test different policy rules.
+  - [`apps/apps.yaml`](demo/apps/apps.yaml): Deploys the mock microservices (payments, slow-svc, and hijacker-svc) hardened with container-level security contexts.
+  - [`gateway-parameters.yaml`](demo/gateway-parameters.yaml): Overrides Kgateway service configurations to configure static local NodePorts (`30080`/`30443`).
+  - [`gateway-insecure.yaml`](demo/gateway-insecure.yaml) / [`gateway-secure.yaml`](demo/gateway-secure.yaml): Represents non-compliant and compliant gateway configurations referencing the NodePort parameter settings.
+  - [`route-normal.yaml`](demo/route-normal.yaml) / [`route-hijacker.yaml`](demo/route-hijacker.yaml) / [`route-no-timeout.yaml`](demo/route-no-timeout.yaml): Traffic routing definitions to test different policy rules.
 
 - **[`setup.sh`](setup.sh)**: Cluster bootstrap script. Automates Kind cluster provisioning, NodePort overrides, OpenSSL certificate generation, and installs Kgateway and Kyverno.
 - **[`cleanup.sh`](cleanup.sh)**: Cleans up the Kind cluster and host Docker networking.
@@ -390,7 +390,7 @@ make teardown
 
 ## 🧠 Key Takeaways
 
-- __The Admission Gap:__ Kubernetes admission webhooks evaluate _active requests_ (create, update, delete). Existing workloads are not retroactively modified upon policy deployment. Background audit scans and `PolicyReport` controllers are required for complete visibility.
+- **The Admission Gap:** Kubernetes admission webhooks evaluate _active requests_ (create, update, delete). Existing workloads are not retroactively modified upon policy deployment. Background audit scans and `PolicyReport` controllers are required for complete visibility.
 - **Policy Automation in Distributed Ownership Models:** Distributing routing configuration to application namespaces reduces cross-team dependencies but shifts configuration governance. Automated policy validation provides a mechanism to verify configurations against compliance baselines at scale.
 - **Unified Routing Schema Alignment:** Standardizing internal and external routing on the Gateway API `HTTPRoute` schema enables applying identical validation and mutation policies to both edge ingress and service mesh topologies (via the GAMMA specification).
 - **Resource Hardening Boundaries:** Hardened configurations require setting runtime boundaries (read-only filesystems, dropping kernel capabilities, non-root user settings) and rejecting inputs that attempt to bypass policies via omitted fields (such as empty hostname blocks).
@@ -407,8 +407,8 @@ Operating Kyverno as a Validating/Mutating Webhook requires the Kubernetes API s
 
 - **The Limit:** This HTTP call introduces admission latency (typically 50ms–200ms). Under high-velocity scaling (such as horizontal pod autoscaling), the webhook controller can become a bottleneck.
 - **Mitigation Strategy:**
-   - **Shift-Left CLI Testing:** Run validations in pull request pipelines using the [Kyverno CLI](https://kyverno.io/docs/kyverno-cli/) before resources reach the cluster, catching errors early and reducing runtime controller load.
-   - **Tuning Webhook Replication:** Deploy Kyverno in a High Availability (HA) configuration. Refer to the [Kyverno Performance and Sizing Guide](https://kyverno.io/docs/installation/performance/) for tuning instructions.
+  - **Shift-Left CLI Testing:** Run validations in pull request pipelines using the [Kyverno CLI](https://kyverno.io/docs/kyverno-cli/) before resources reach the cluster, catching errors early and reducing runtime controller load.
+  - **Tuning Webhook Replication:** Deploy Kyverno in a High Availability (HA) configuration. Refer to the [Kyverno Performance and Sizing Guide](https://kyverno.io/docs/installation/performance/) for tuning instructions.
 
 ### 2. The Mutating Webhook Availability Dilemma
 
@@ -416,8 +416,8 @@ Mutating webhooks introduce operational dependency risk during controller down-t
 
 - **The Limit:** Setting the Webhook Configuration to `FailurePolicy: Fail` protects compliance but halts deployments if Kyverno is offline. Setting it to `FailurePolicy: Ignore` preserves uptime but bypasses mutations, introducing configuration drift.
 - **Mitigation Strategy:**
-   - **Customizing Webhook Scopes:** Use namespace selectors in Kyverno configs to limit webhook scope, bypassing core namespaces (like `kube-system`). Refer to the [Kyverno Webhook Customization Guide](https://kyverno.io/docs/installation/customizing-webhook-configurations/).
-   - **GitOps Linting Fallbacks:** Enforce default values using Helm templates or Kustomize defaults in Git repositories before deployment, treating the mutating webhook as a secondary safety net.
+  - **Customizing Webhook Scopes:** Use namespace selectors in Kyverno configs to limit webhook scope, bypassing core namespaces (like `kube-system`). Refer to the [Kyverno Webhook Customization Guide](https://kyverno.io/docs/installation/customizing-webhook-configurations/).
+  - **GitOps Linting Fallbacks:** Enforce default values using Helm templates or Kustomize defaults in Git repositories before deployment, treating the mutating webhook as a secondary safety net.
 
 ### 3. GAMMA Service Mesh Implementation Variance
 
@@ -425,8 +425,8 @@ While the GAMMA initiative standardizes service mesh routing using standard sche
 
 - **The Limit:** Not all service mesh controllers support the complete GAMMA specification. Some meshes only support traffic splitting (routing), while lacking support for advanced capabilities like standard `BackendTLSPolicy` attachments. Cross-namespace routing boundaries also vary by mesh implementation.
 - **Mitigation Strategy:**
-   - **Verify Specification Compliance:** Cross-reference controller capabilities with the official [Gateway API Conformance Reports](https://gateway-api.sigs.k8s.io/implementations/conformance/).
-   - **Vendor Custom Resources Fallbacks:** For unsupported standard specifications, fall back to vendor-specific policy configurations (e.g. Istio custom resources) while keeping the core routing standardized on `HTTPRoute`.
+  - **Verify Specification Compliance:** Cross-reference controller capabilities with the official [Gateway API Conformance Reports](https://gateway-api.sigs.k8s.io/implementations/conformance/).
+  - **Vendor Custom Resources Fallbacks:** For unsupported standard specifications, fall back to vendor-specific policy configurations (e.g. Istio custom resources) while keeping the core routing standardized on `HTTPRoute`.
 
 ### 4. Background Compliance Window
 
@@ -434,8 +434,8 @@ Although background scans audit existing resources, Kyverno does not run backgro
 
 - **The Limit:** Scans run on a periodic schedule, meaning there is a temporal window during which a non-compliant resource can run undetected if it was created before the validating policy was applied.
 - **Mitigation Strategy:**
-   - **Continuous GitOps Reconciliation:** Use GitOps controllers like ArgoCD or FluxCD, which continuously reconcile live cluster configurations against Git. Refer to [ArgoCD Automated Sync Options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/).
-   - **Exporter Alerting:** Deploy [Policy Reporter](https://kyverno.github.io/policy-reporter/) to stream PolicyReport violations to Prometheus, Slack, or Elasticsearch, ensuring immediate alerting when violations are detected.
+  - **Continuous GitOps Reconciliation:** Use GitOps controllers like ArgoCD or FluxCD, which continuously reconcile live cluster configurations against Git. Refer to [ArgoCD Automated Sync Options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/).
+  - **Exporter Alerting:** Deploy [Policy Reporter](https://kyverno.github.io/policy-reporter/) to stream PolicyReport violations to Prometheus, Slack, or Elasticsearch, ensuring immediate alerting when violations are detected.
 
 ---
 
@@ -461,4 +461,4 @@ Although background scans audit existing resources, Kyverno does not run backgro
 
 - The content and views presented during the session are the authors' own and not of any organizations they are associated with or employed at.
 - **The code shown in this repository is for illustration and educational purposes only.**
-   - It is not production-grade; error handling, security, and scalability are not fully addressed.
+  - It is not production-grade; error handling, security, and scalability are not fully addressed.
