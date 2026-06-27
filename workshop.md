@@ -219,7 +219,7 @@ Cascading service failures are often caused by missing timeout configurations. A
 kubectl apply -f demo/route-no-timeout.yaml
 ```
 
-The slow backend is configured to delay responses by 30 seconds. Trigger a request to this endpoint:
+The slow backend is configured to delay responses by 15 seconds. Trigger a request to this endpoint:
 
 ```bash
 curl -i -H "Host: slow.api.company.com" http://localhost/
