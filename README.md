@@ -409,7 +409,7 @@ Operating Kyverno as a Validating/Mutating Webhook requires the Kubernetes API s
 - **The Limit:** This HTTP call introduces admission latency (typically 50ms–200ms). Under high-velocity scaling (such as horizontal pod autoscaling), the webhook controller can become a bottleneck.
 - **Mitigation Strategy:**
    - **Shift-Left CLI Testing:** Run validations in pull request pipelines using the [Kyverno CLI](https://kyverno.io/docs/kyverno-cli/) before resources reach the cluster, catching errors early and reducing runtime controller load.
-   - **Tuning Webhook Replication:** Deploy Kyverno in a High Availability (HA) configuration. Refer to the [Kyverno Performance and Sizing Guide](https://kyverno.io/docs/installation/performance/) for tuning instructions.
+   - **Tuning Webhook Replication:** Deploy Kyverno in a High Availability (HA) configuration. Refer to the [Kyverno Scaling and Performance Guide](https://kyverno.io/docs/installation/scaling/) for tuning instructions.
 
 ### 2. The Mutating Webhook Availability Dilemma
 
@@ -417,7 +417,7 @@ Mutating webhooks introduce operational dependency risk during controller down-t
 
 - **The Limit:** Setting the Webhook Configuration to `FailurePolicy: Fail` protects compliance but halts deployments if Kyverno is offline. Setting it to `FailurePolicy: Ignore` preserves uptime but bypasses mutations, introducing configuration drift.
 - **Mitigation Strategy:**
-   - **Customizing Webhook Scopes:** Use namespace selectors in Kyverno configs to limit webhook scope, bypassing core namespaces (like `kube-system`). Refer to the [Kyverno Webhook Customization Guide](https://kyverno.io/docs/installation/customizing-webhook-configurations/).
+   - **Customizing Webhook Scopes:** Use namespace selectors in Kyverno configs to limit webhook scope, bypassing core namespaces (like `kube-system`). Refer to the [Kyverno Webhook Customization Guide](https://kyverno.io/docs/installation/customization/).
    - **GitOps Linting Fallbacks:** Enforce default values using Helm templates or Kustomize defaults in Git repositories before deployment, treating the mutating webhook as a secondary safety net.
 
 ### 3. GAMMA Service Mesh Implementation Variance
