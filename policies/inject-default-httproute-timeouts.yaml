@@ -1,7 +1,5 @@
-# Official Kyverno Policy Reference: https://kyverno.io/policies/
-# Gateway API Timeout Specification: https://gateway-api.sigs.k8s.io/geps/gep-1742/
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
 metadata:
   name: inject-default-httproute-timeouts
   annotations:
@@ -10,30 +8,26 @@ metadata:
       Ensures every HTTPRoute has a baseline request timeout to prevent
       hanging connections and resource exhaustion.
 spec:
-  rules:
-    - name: set-default-request-timeout
-      match:
-        any:
-          - resources:
-              kinds:
-                - gateway.networking.k8s.io/v1/HTTPRoute
-      # PRODUCTION TIP: Exclude internal control plane routes or system services
-      # that natively handle extremely long requests (e.g. log streaming, webhook web controllers)
-      # from automatic timeout mutation.
-      # exclude:
-      #   any:
-      #   - resources:
-      #       namespaces:
-      #         - kube-system
-      mutate:
-        foreach:
-          - list: "request.object.spec.rules"
-            preconditions:
-              all:
-                - key: "{{ element.timeouts || '' }}"
-                  operator: Equals
-                  value: ""
-            patchesJson6902: |-
-              - op: add
-                path: "/spec/rules/{{elementIndex}}/timeouts"
-                value: {"request": "5s"}
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["v1"]
+        resources: ["httproutes"]
+        operations: ["CREATE", "UPDATE"]
+  # PRODUCTION TIP: Exclude internal control plane routes or system services
+  # that natively handle extremely long requests from automatic timeout mutation.
+  # matchConditions:
+  #   - name: exclude-system-namespaces
+  #     expression: "!request.namespace.matches('^(kube-system)$')"
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          object.spec.rules.map(r,
+            !has(r.timeouts) ?
+            JSONPatch{
+              op: "add",
+              path: "/spec/rules/" + string(object.spec.rules.indexOf(r)) + "/timeouts",
+              value: {"request": "5s"}
+            } : null
+          ).filter(p, p != null)

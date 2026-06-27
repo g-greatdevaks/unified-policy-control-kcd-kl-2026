@@ -206,7 +206,7 @@ This path installs all binary dependencies directly onto the host system.
 | **Kubernetes API (Server)** | `v1.35.1` (Kind) | `v1.33.0`           | Base container orchestration API                                                                                                                                                                                              |
 | **Kubernetes Gateway API**  | `v1.5.1`         | `v1.1.0`            | Routing API resource specifications                                                                                                                                                                                           |
 | **Kgateway**                | `v2.3.4`         | `v2.3.0`            | Envoy proxy traffic gateway API controller                                                                                                                                                                                    |
-| **Kyverno**                 | `3.8.1`          | `3.8.0`             | Cluster validation and mutation webhook engine                                                                                                                                                                                |
+| **Kyverno (Helm Chart)**    | `3.8.1` (v1.18.1)| `3.8.0` (v1.18.0)   | Cluster validation and mutation webhook engine (v1.18+ required for ValidatingPolicy/MutatingPolicy)                                                                                           |
 | **Helm**                    | `v4.2.2`         | `v3.8.0`            | Deployment tool supporting OCI chart registries                                                                                                                                                                               |
 | **OpenSSL**                 | `3.5.5`          | `1.1.1`             | Certificate generation engine                                                                                                                                                                                                 |
 | **VS Code**                 | `1.85+`          | `1.80+`             | Workshop editor environment                                                                                                                                                                                                   |
@@ -293,11 +293,11 @@ VS Code opens standard Markdown (`.md`) files as plain text. To run `workshop.md
 
 This repository is structured as a self-contained, automated hands-on environment. The role of each core directory and configuration file is outlined below:
 
-- **[`policies/`](policies/)**: Contains the Kyverno Policy-as-Code manifests:
+- **[`policies/`](policies/)**: Contains the Kyverno Policy-as-Code manifests (using the new v1.18+ `ValidatingPolicy` and `MutatingPolicy` kinds):
 
-   - [`restrict-wildcard-hostnames.yaml`](policies/restrict-wildcard-hostnames.yaml): Validates and blocks wildcard hostnames (`*`) and prevents policy bypasses via empty hostname listings.
-   - [`require-corporate-tls-gateway.yaml`](policies/require-corporate-tls-gateway.yaml): Verifies that public-facing HTTPS listeners reference corporate-authorized wildcard TLS secrets.
-   - [`inject-default-httproute-timeouts.yaml`](policies/inject-default-httproute-timeouts.yaml): Automatically mutates `HTTPRoute` resources to inject default timeouts if omitted.
+   - [`restrict-wildcard-hostnames.yaml`](policies/restrict-wildcard-hostnames.yaml): `ValidatingPolicy` that blocks wildcard hostnames (`*`) and prevents policy bypasses via empty hostname listings.
+   - [`require-corporate-tls-gateway.yaml`](policies/require-corporate-tls-gateway.yaml): `ValidatingPolicy` that verifies that public-facing HTTPS listeners reference corporate-authorized wildcard TLS secrets.
+   - [`inject-default-httproute-timeouts.yaml`](policies/inject-default-httproute-timeouts.yaml): `MutatingPolicy` that automatically mutates `HTTPRoute` resources to inject default timeouts if omitted.
 
 - **[`demo/`](demo/)**: Houses the target application deployments and test gateway/route manifests:
 

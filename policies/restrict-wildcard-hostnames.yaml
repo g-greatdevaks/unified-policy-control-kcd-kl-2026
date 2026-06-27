@@ -1,7 +1,5 @@
-# Official Kyverno Policy Reference: https://kyverno.io/policies/
-# Gateway API HTTPRoute Specification: https://gateway-api.sigs.k8s.io/reference/spec/#gateway.networking.k8s.io/v1.HTTPRoute
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: restrict-wildcard-hostnames
   annotations:
@@ -10,73 +8,24 @@ metadata:
       Wildcard hostnames can lead to unintended traffic routing and security risks.
       This policy prevents the creation of HTTPRoutes using wildcards or omitting hostnames.
 spec:
-  # PRODUCTION TIP: Set validationFailureAction to 'Audit' when rolling out new policies.
-  # Once violations are resolved and PolicyReports are clear, change to 'Enforce'.
-  validationFailureAction: Enforce
-  background: true
-  rules:
-    - name: block-wildcard-hosts
-      match:
-        any:
-          - resources:
-              kinds:
-                - gateway.networking.k8s.io/v1/HTTPRoute
-              operations:
-                - CREATE
-                - UPDATE
-      # PRODUCTION TIP: Exclude core infrastructure namespaces (e.g., kube-system,
-      # kyverno, kgateway-system) from global policies to prevent accidental
-      # disruption of system control planes.
-      # exclude:
-      #   any:
-      #   - resources:
-      #       namespaces:
-      #         - kube-system
-      #         - kyverno
-      #         - kgateway-system
-      preconditions:
-        all:
-          - key: "{{ request.object.spec.hostnames || `[]` | length(@) }}"
-            operator: GreaterThan
-            value: 0
-      validate:
-        message: "Wildcard hostnames (containing '*') are strictly prohibited."
-        deny:
-          conditions:
-            all:
-              - key: '{{ request.object.spec.hostnames[?contains(@, `"*"`)] | length(@) }}'
-                operator: GreaterThan
-                value: 0
-
-    # SECURITY HARDENING: In Gateway API, omitting the 'hostnames' field entirely
-    # makes the route implicitly match all hosts (acts as a global wildcard).
-    # This rule blocks routes that omit hostnames, closing the loophole.
-    - name: enforce-explicit-hostnames
-      match:
-        any:
-          - resources:
-              kinds:
-                - gateway.networking.k8s.io/v1/HTTPRoute
-              operations:
-                - CREATE
-                - UPDATE
-      preconditions:
-        all:
-          - key: "{{ request.object.spec.parentRefs[?kind == 'Service'] | length(@) }}"
-            operator: Equals
-            value: 0
-      # PRODUCTION TIP: Apply namespace exclusion rules here as well to avoid
-      # blocking system operators generating dynamic internal traffic routes.
-      # exclude:
-      #   any:
-      #   - resources:
-      #       namespaces:
-      #         - kube-system
-      #         - kyverno
-      #         - kgateway-system
-      validate:
-        message: "HTTPRoutes must explicitly declare specific hostnames. Leaving the hostnames field empty is prohibited."
-        pattern:
-          spec:
-            # Enforces that hostnames must be defined and contain at least one value
-            hostnames: "?*"
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["httproutes"]
+  # PRODUCTION TIP: Exclude core infrastructure namespaces (e.g., kube-system,
+  # kyverno, kgateway-system) from global policies to prevent accidental
+  # disruption of system control planes.
+  # matchConditions:
+  #   - name: exclude-system-namespaces
+  #     expression: "!request.namespace.matches('^(kube-system|kyverno|kgateway-system)$')"
+  validations:
+    - message: "Wildcard hostnames (containing '*') are strictly prohibited."
+      expression: "!has(object.spec.hostnames) || object.spec.hostnames.all(h, !h.contains('*'))"
+    - message: "HTTPRoutes must explicitly declare specific hostnames. Leaving the hostnames field empty is prohibited."
+      expression: >-
+        (has(object.spec.parentRefs) && object.spec.parentRefs.exists(p, has(p.kind) && p.kind == 'Service')) ||
+        (has(object.spec.hostnames) && object.spec.hostnames.size() > 0)

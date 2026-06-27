@@ -110,6 +110,12 @@ Verify that the secure Gateway is ready:
 kubectl get gateways -n production
 ```
 
+Verify policy status
+
+```bash
+kubectl get policyreports -n production
+```
+
 ---
 
 ## 🔀 Demo 2: Wildcard Hostname Hijacking (North-South Traffic)
